@@ -2,6 +2,19 @@
 
 Use Obsidian to remember what changed, what to do next, and where to find the evidence. Follow the steps below on your own or give them to an AI assistant.
 
+## Ask a question
+
+The vault contains only what you save. A connector lets your assistant check a source such as email, a calendar or GitHub.
+
+1. Read the relevant note first.
+2. If the answer is missing or could have changed, check the source with permission.
+3. Give the answer and the source date. If you cannot check, say what is unknown.
+4. With permission, save only the useful change and a source link. Omit private details.
+
+For example, use the project note for the meeting decision. Check the calendar for the next meeting time.
+
+Brain Recall does not connect to accounts or import data. Your assistant needs separate access.
+
 ## Daily routine
 
 1. Open the project note. Read only `## Now` and the related task.
@@ -15,8 +28,12 @@ If you cannot verify a fact, mark it as unknown. Keep private data out of shared
 ```mermaid
 flowchart TD
     A[You or your AI assistant] --> B[Read relevant notes]
-    B --> C[Do the work]
-    C --> D[Record the result]
+    B --> Q{Missing or out of date?}
+    Q -->|Yes| S[Check a permitted source]
+    X[Email, calendar or GitHub] -->|Connector| S
+    S --> C[Answer or do the work]
+    Q -->|No| C
+    C -->|If approved| D[Record the result]
     D --> E[Daily notes]
     E --> F[Daily review]
     F --> G[Projects]
