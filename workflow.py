@@ -33,16 +33,23 @@ def records(text):
     """A record includes all continuation lines. Preserve owner and open order."""
     owner = None
     result = []
+    intro = False
     current = None
     for line in text.splitlines():
         if line.startswith("## "):
+            intro = False
             owner = line[3:].strip()
             current = None
         elif line.startswith("### "):
+            intro = True
             current = None
+        elif intro and line[:1].isalpha() and not re.search(r"\[.\]", line):
+            # A plain introduction belongs to the section, not the prior task.
+            continue
         elif re.match(r"^- \[[ xX]\] ", line):
             if not owner:
                 raise ValueError("Task without owner")
+            intro = False
             current = [owner, line[3] == " ", [line]]
             result.append(current)
         elif line.strip() and line.startswith((" ", "\t")) and owner is not None:

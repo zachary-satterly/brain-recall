@@ -33,7 +33,7 @@ class Commands(unittest.TestCase):
         self.assertFalse(self.root.exists())
         self.assertEqual(self.invoke("init", str(self.root))[0], 0)
         before = self.snapshot()
-        self.assertEqual(len(before), 5)
+        self.assertEqual(len(before), 6)
         self.assertEqual(self.invoke("init", str(self.root))[0], 2)
         status, out, _ = self.invoke("audit", str(self.root), "--json")
         self.assertEqual(status, 0)

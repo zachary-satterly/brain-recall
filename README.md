@@ -45,7 +45,9 @@ flowchart TD
     I --> K
     J --> K
     K --> B
-    M[Health check] -.-> F
+    S -->|Record scope| R[Source registry]
+    R --> M[Health check]
+    M -.-> F
     F --> L[Separate backup]
 ```
 
@@ -65,6 +67,14 @@ python3 vault.py audit "../My notes"
 ```sh
 python3 vault.py audit "/path/to/notes" --profile markdown
 ```
+
+**Check your sources.** List the sources you rely on in [SOURCES.md](example/SOURCES.md). Record each check in the daily note. See [how to check coverage](CHECKS.md#check-source-coverage).
+
+```sh
+python3 vault.py audit "../My notes" --health
+```
+
+This reports gaps in your records. It cannot test a live connection. Ask what changed, what is still open and what remains unknown. Check the answers against dated evidence.
 
 The starter layout also supports checks for old project summaries, missing daily notes and task errors. Use `--details` to locate problems. Keep that output private.
 

@@ -45,6 +45,12 @@ class Checks(unittest.TestCase):
         with self.assertRaises(ValueError):
             v.records(GOOD + "  - [ ] hidden ^a\n")
 
+    def test_section_intro(self):
+        section = "## Me\n### Later\n\nReview these next week.\n"
+        self.assertEqual(v.records(section + OPEN), v.records("## Me\n" + OPEN))
+        with self.assertRaises(ValueError):
+            v.records(section + "- [!] invalid\n" + OPEN)
+
     def test_gap(self):
         r = self.report()
         self.assertEqual(r["missing_daily"], ["2026-01-04"])

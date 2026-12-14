@@ -23,3 +23,18 @@ Default reports expose counts and dates. Detailed reports can include private pa
 ## Development
 
 Run `python3 -B -m unittest -v` from this folder. See [research and evaluation](RESEARCH.md) for evidence, limitations and questions to try on real projects.
+
+## Check source coverage
+
+Run `python3 vault.py audit "/path/to/notes" --health`. Add `--details` to see each source label. The check reads local records only. A current result applies only to the listed sources and the scope you recorded. It cannot prove that an account is still accessible or that you captured every change.
+
+1. For an existing vault, copy [the table](example/SOURCES.md) to `SOURCES.md` at the vault root. Replace the example rows. Use short labels without account details.
+2. Start with `unknown` and a dash for the date. Set **Max days** to the oldest acceptable check. Use 0 for today only.
+3. After an authorized read, add a line such as `- [source] Deliveries — Checked the garden delivery log for Jan 5.` to `daily/2026-01-05.md`. Use the actual label, date and scope. Update the row to `checked` with the same date. Record a failed attempt as `failed` with the attempt date.
+4. Check the findings. A missing or empty list needs setup. A stale check needs new evidence. An unconfirmed check has no matching daily entry. Correct future dates. A failed or unknown source leaves a gap.
+
+Keep one row per source. Leave the table last. The two header lines must match the example. Use the same label in the daily note. Keep sensitive details out of both files.
+
+## Test recall in one minute
+
+Ask your assistant what changed, what is still open and what it cannot verify. Check each answer against a dated source. If sources disagree, keep both dates and flag the conflict. If a real change is missing, add the outcome with permission. A clean report cannot replace this test.

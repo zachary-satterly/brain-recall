@@ -10,6 +10,7 @@ from datetime import date
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+import sources
 import workflow
 
 MARKER = ".vault-layout.json"
@@ -24,6 +25,8 @@ def starter(day):
 
 Start with [[projects/Getting started]]. Keep the next action in
 [[tasks/NEXT_ACTIONS]]. See [[daily/{day}]] for the first entry.
+
+See [[SOURCES]] to track the sources you check.
 
 ## The daily habit
 
@@ -56,6 +59,7 @@ Use a fresh date and a real source. Move old summaries here.
 
 - [brain-recall] Created the starting notes and [[tasks/NEXT_ACTIONS]].
 """,
+        "SOURCES.md": sources.TEMPLATE,
         MARKER: json.dumps({"version": 1, "created": str(day)}) + "\n",
     }
 
@@ -103,7 +107,7 @@ def initialize(root, day, preview=False):
             )
         raise
     print(
-        "Created four notes and a layout marker. Open the folder in Obsidian and start at HOME.md."
+        "Created five notes and a layout marker. Open the folder in Obsidian and start at HOME.md."
     )
 
 
@@ -239,6 +243,10 @@ def audit(args):
         m = markdown(root, args.details)
         result["markdown"] = m
         review |= bool(m["empty"] or m["unresolved"] or m["ambiguous"])
+    if args.health:
+        coverage = sources.assess(root, args.today, args.details)
+        result["sources"] = coverage
+        review |= coverage["coverage"] != "current"
     result["review"] = review
     return result
 
@@ -246,6 +254,15 @@ def audit(args):
 def explain(result):
     print("Profile  " + result["profile"])
     print("Review needed" if result["review"] else "No findings in the selected checks")
+    if "sources" in result:
+        src = result["sources"]
+        print(f"Recorded source checks  {src['coverage']} ({src['listed']} listed)")
+        for status, count in sorted(src.get("counts", {}).items()):
+            print(f"  {status}  {count}")
+        for label, state in src.get("by_source", {}).items():
+            print("  " + json.dumps(label, ensure_ascii=False) + "  " + state)
+        if src["coverage"] != "current":
+            print("Review SOURCES.md and the dated evidence. No accounts were queried.")
     if "markdown" in result:
         m = result["markdown"]
         print(
@@ -308,6 +325,11 @@ def main(argv=None):
     check.add_argument("--max-age", type=int, default=7)
     check.add_argument(
         "--details", action="store_true", help="Include private paths and targets"
+    )
+    check.add_argument(
+        "--health",
+        action="store_true",
+        help="Include recorded source checks from SOURCES.md",
     )
     check.add_argument("--json", action="store_true")
     check.add_argument("--previous-queue", type=Path)
